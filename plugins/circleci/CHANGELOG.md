@@ -8,6 +8,14 @@ Before 1.3.0 the Codex manifest was versioned on its own. Its 1.1.0 was
 released from the same commit as Claude Code's 1.2.1, without the language
 server. From 1.3.0 both manifests carry the same version.
 
+## 1.13.0 - 2026-12-01
+
+- `cli` has agents read `circleci job get` before a job's output. A job its plan
+  stopped from running (out of credits, a resource class not in the plan) lists
+  the reason under `## Errors` and has no logs, so the skill says not to fetch
+  them or rerun the job, and to report the reason. 1.12.0 put this in `builds`,
+  which agents using the CLI to answer "why did this job fail" don't load.
+
 ## 1.12.0 - 2026-11-24
 
 - `builds` reads a failed job's errors before its logs. A job its plan stopped

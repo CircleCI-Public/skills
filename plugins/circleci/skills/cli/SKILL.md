@@ -100,13 +100,21 @@ if it doesn't answer the question.
 circleci my runs --failure-report              # START HERE: your newest failed run in any project (one still running counts)
 circleci run get --failure-report              # same report for the latest run on this branch, or pass <run-id>
 circleci run get --json --jq '.workflows[].jobs[] | select(.current_outcome=="failed") | {name,id}'   # failing jobs + UUIDs
+circleci job get <job-id>                      # job metadata and its errors: read before its output
 circleci job output list <job-id>              # per-step logs (rendered; --tail N, default last 200 lines/step)
 circleci job output get  <job-id> --step-num <N>   # full output of one step (--execution <i> for parallel runs)
-circleci job get <job-id>                      # job metadata (status, timing, parallelism)
 circleci testresult list <job-id>              # FAILED tests only by default (--all, --filter result=…, --sort, --limit)
 circleci testresult flaky                      # the project's flaky tests, most-flaked first: is a failing test a known flake?
 ```
 Parallel jobs: `job output list --execution <index>` targets one shard.
+
+A failed job with no failed step may never have run. Run `job get` on its own first, not
+together with `job output`: a job its plan stopped from running (out of credits, a resource
+class not in the plan) lists the reason under `## Errors`, and `--failure-report` lists it
+under `## blocked jobs`. Such a job has no logs and fails the same way if rerun, so don't
+fetch its output or rerun it. Report the reason: for credits, the org upgrades or waits for
+them to refill; for a resource class, fix the class in the config or upgrade. The
+circleci-builds skill explains each error code.
 
 ## 5. Get a run's artifacts
 
@@ -150,6 +158,7 @@ CLI flag for it; `circleci run open` gets you there fast.
 | Why my latest build failed | `circleci my runs --failure-report` (this branch: `circleci run get --failure-report`) |
 | Which workflow/job failed | `circleci run get --json --jq '.workflows[].jobs[] \| select(.current_outcome=="failed")'` |
 | Why a step failed (logs) | `circleci job output list <job-id>` → `job output get <job-id> --step-num N` |
+| Why a job never ran (no steps, no logs) | `circleci job get <job-id>` → `## Errors` |
 | Which tests failed | `circleci testresult list <job-id>` |
 | Which tests are flaky in this project | `circleci testresult flaky` (`--json`: one test per line, with `times_flaked`) |
 | The last successful run | `circleci run list -B --status success --limit 1` |
