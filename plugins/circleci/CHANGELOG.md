@@ -8,6 +8,14 @@ Before 1.3.0 the Codex manifest was versioned on its own. Its 1.1.0 was
 released from the same commit as Claude Code's 1.2.1, without the language
 server. From 1.3.0 both manifests carry the same version.
 
+## 1.14.0 - 2026-12-02
+
+- `cli` and `config` find the slow job in a run with `circleci run get --timing`,
+  which lists every job's duration, slowest first, in one command, so agents read
+  it before `job get` or `job resource-usage get` on any one job. `run get --json`
+  and `workflow get --json` carry each job's `started_at`, `stopped_at` and
+  `duration`; on the MCP server, `list_workflow_jobs` returns each job's `duration`.
+
 ## 1.13.0 - 2026-12-01
 
 - `cli` has agents read `circleci job get` before a job's output. A job its plan
