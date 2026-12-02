@@ -30,6 +30,7 @@
         "pipeline status",
         "download artifacts",
         "successful build",
+        "slowest job",
         "job output",
         "failing tests",
         "re-trigger"
@@ -301,6 +302,10 @@
     },
     {
       "prompt": "Download the test coverage report from my last successful build.",
+      "expected": "circleci-cli"
+    },
+    {
+      "prompt": "Show me the slowest job in my latest CircleCI run.",
       "expected": "circleci-cli"
     }
   ]

@@ -1,6 +1,6 @@
 ---
 name: circleci-cli
-description: Day-to-day CircleCI from the terminal with the circleci CLI — authenticate, validate config before you commit, watch the run your push triggered, review pipeline/workflow/job status, print a failure report for your latest failed run in one command, read job logs and failed tests, list a project's flaky tests, list or download every artifact in a run in one command, and rerun/cancel/trigger. Use when a developer asks to authenticate CLI access, check their build or pipeline status, watch a run after pushing, see why CI failed, read job output/logs, find failing tests, list flaky tests, download build outputs such as a coverage report, rerun failed jobs, cancel or re-trigger a run, validate a config change locally, or look up a project's environment variables, contexts, triggers or pipeline definitions. For first-time project connection / pipeline-definition setup use the onboarding skill; for the diagnose-and-fix methodology on a failing build use circleci-builds.
+description: Day-to-day CircleCI from the terminal with the circleci CLI — authenticate, validate config before you commit, watch the run your push triggered, review pipeline/workflow/job status, print a failure report for your latest failed run in one command, read job logs and failed tests, list a project's flaky tests, list or download every artifact in a run in one command, and rerun/cancel/trigger. Use when a developer asks to authenticate CLI access, check their build or pipeline status, watch a run after pushing, see why CI failed, find which job makes a run slow, read job output/logs, find failing tests, list flaky tests, download build outputs such as a coverage report, rerun failed jobs, cancel or re-trigger a run, validate a config change locally, or look up a project's environment variables, contexts, triggers or pipeline definitions. For first-time project connection / pipeline-definition setup use the onboarding skill; for the diagnose-and-fix methodology on a failing build use circleci-builds.
 ---
 
 # CircleCI day-to-day developer workflow (CLI)
@@ -81,6 +81,7 @@ circleci run list                    # recent runs for this project (--limit, -b
 circleci run list -B --status success --limit 1   # the last successful run on this branch (without -B: any branch)
 circleci run get                     # latest run on current branch: workflows → jobs, with status
 circleci run get <run-id>            # a specific run
+circleci run get --timing            # every job's duration, slowest first, then what to do next (pass <run-id> for a given run)
 circleci my runs                     # YOUR recent runs across every project you can access
 circleci run open                    # open the current branch's run in the browser
 ```
@@ -89,6 +90,12 @@ circleci run open                    # open the current branch's run in the brow
 `--status` (on `run list` and `run artifacts`) takes one of `success`, `failed`, `failing`,
 `running`, `queued`, `on_hold`, `canceled`, `error`, `not_run` or `unauthorized`: `success`,
 not the `succeeded` that text output shows.
+
+A slow run: `run get --timing` lists every job's duration, slowest first, in one command,
+so read it before `job get` or `job resource-usage get` on any one job. `run get --json`
+and `workflow get --json` carry the same `started_at`, `stopped_at` and `duration` per
+job. With the CircleCI MCP server, `list_workflow_jobs` returns each job's `duration` in
+seconds: compare those rather than calling `get_job` per job.
 
 ## 4. Drill into a failure
 
@@ -155,6 +162,7 @@ CLI flag for it; `circleci run open` gets you there fast.
 |---|---|
 | Did my push build? Which run? | `circleci run watch --sha "$(git rev-parse HEAD)"` / `circleci run list -B` |
 | Overall status of the latest run | `circleci run get` |
+| Which job makes the run slow | `circleci run get --timing` (a given run: `circleci run get <run-id> --timing`) |
 | Why my latest build failed | `circleci my runs --failure-report` (this branch: `circleci run get --failure-report`) |
 | Which workflow/job failed | `circleci run get --json --jq '.workflows[].jobs[] \| select(.current_outcome=="failed")'` |
 | Why a step failed (logs) | `circleci job output list <job-id>` → `job output get <job-id> --step-num N` |

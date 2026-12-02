@@ -16,6 +16,7 @@ prefix. An execution of a pipeline is a **run** (`/runs`); `/pipelines` holds pi
 | Your own recent runs, every project | `circleci my runs` | `GET /runs?filter[user_id]=me` |
 | One run and its workflows | `circleci run get <run-id>` | `GET /runs/{id}` |
 | Every failed step's output, for your newest failed run | `circleci my runs --failure-report` | `GET /runs?filter[user_id]=me&filter[current_outcome]=failed`, then the run's workflows, jobs and step output |
+| Every job's duration in a run, slowest first | `circleci run get [<run-id>] --timing` | `GET /runs/{id}`, then the run's workflows and jobs |
 | Workflows of a run | `circleci workflow list <run-id>` | `GET /workflows` |
 | One workflow and its jobs | `circleci workflow get <workflow-id>` (`--json`: `jobs[]`) | `GET /workflows/{id}`, `GET /jobs?filter[workflow_id]=` |
 | Rerun or cancel a workflow | `circleci workflow rerun <workflow-id>`, `circleci workflow cancel <workflow-id>` | `POST /workflows/{id}/rerun`, `POST /workflows/{id}/cancel` |
@@ -28,7 +29,8 @@ prefix. An execution of a pipeline is a **run** (`/runs`); `/pipelines` holds pi
 | CPU and memory use | `circleci job resource-usage get <job-id>` | `GET /jobs/{id}/resource-usage` |
 
 Run ids accept a UUID or a run number. Workflow and job ids are UUIDs, printed by
-`circleci run get --json` and `circleci workflow get --json`.
+`circleci run get --json` and `circleci workflow get --json`, along with each job's
+`started_at`, `stopped_at` and `duration`.
 
 ## Projects, organizations and settings
 
